@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>On se voit quand ?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17141f);--ink:light-dark(#1b1730,#f4f1fa);--mute:light-dark(#65607a,#aaa4bd);--line:light-dark(#dcd9e6,#383348);--soft:light-dark(#f4f2f9,#221e2e);--sun:#ffd60a;--sunink:#1b1730;--c0:#3d6bff;--c1:#f0502c;--c2:#12995f;--bad:light-dark(#b3201b,#ff9a90)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Gabarito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{line-height:1.08;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:8px 16px;font-weight:600;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--c0);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg)}
+input{width:100%;min-height:48px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.wrap{max-width:1120px;margin:auto;padding-inline:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* entrée */
+#entree{min-height:100dvh;background:var(--sun);color:var(--sunink);display:grid;place-items:center;padding:24px 16px}
+#entree>div{width:min(400px,100%)}
+#entree h1{font-size:clamp(44px,13vw,64px);font-weight:800;margin-bottom:20px}
+#entree label{display:block;font-weight:600;margin-bottom:6px}
+#entree input{background:#fff;border-color:#1b1730;color:#1b1730}
+#entree button{width:100%;margin-top:12px;background:#1b1730;color:#fff;min-height:52px;font-size:18px}
+#entree .err{margin-top:12px;font-weight:600;color:#8d1108}
+
+/* dates communes */
+.top{background:var(--sun);color:var(--sunink);padding-block:18px 24px}
+.barre{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.barre button{background:#1b17301a}
+.top h1{font-size:clamp(32px,7vw,48px);font-weight:800;margin:12px 0 14px}
+#communes{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+#communes button{background:#fff;color:#1b1730;text-align:left;line-height:1.2}
+#communes small{display:block;font-size:14px;font-weight:400}
+#demo{background:var(--ink);color:var(--bg);padding-block:10px;font-size:15px}
+
+/* calendrier */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-block:20px 56px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav h2{flex:1;font-size:28px;font-weight:800}.nav h2::first-letter{text-transform:uppercase}
+.nav button{width:44px;padding:0;font-size:22px}.nav button:disabled{opacity:.35;cursor:default}
+.outils{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;margin:12px 0}
+.mode{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+.mode button{min-height:44px;background:none}.mode [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#gens{display:flex;gap:14px;font-size:15px;font-weight:600}
+#gens span::before{content:"";display:inline-block;width:18px;height:8px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:2px}
+.sem,#grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.sem{font-size:14px;color:var(--mute);text-align:center;margin-bottom:4px}
+.jour{min-height:clamp(66px,11vw,92px);padding:5px 0 7px;border-radius:10px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.jour b{padding-inline:7px;text-align:left;font-size:16px;line-height:1.2}
+.jour.passe{opacity:.45}
+.jour.auj b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.jour.choisi{box-shadow:inset 0 0 0 3px var(--ink)}
+.jour.c-m b,.jour.tout{color:var(--sunink)}
+.jour.note::after{content:"✎";position:absolute;top:22px;left:7px;font-size:13px;line-height:1.2}
+.jour.c-m::after{color:var(--sunink)}
+.rangs{display:grid;gap:3px;width:100%}
+.rang{display:grid;grid-template-columns:repeat(3,1fr);height:8px;align-items:center}
+.rang i{height:2px;margin-inline:2px;border-radius:4px}
+.rang .oui{height:8px;background:var(--c)}
+.rang .non{background:var(--mute)}
+.jour.c-m i.non:nth-child(1),.jour.tout i.non{background:var(--sunink)}
+.aide{margin-top:12px;font-size:15px;color:var(--mute)}
+#etat{min-height:24px;font-size:15px;color:var(--mute);margin-top:4px}
+#etat.err{color:var(--bad);font-weight:600}
+
+/* détail */
+#detail{align-self:start;border:2px solid var(--line);border-radius:16px;padding:18px}
+#detail h2{font-size:24px;font-weight:800;margin-bottom:12px}#detail h2::first-letter{text-transform:uppercase}
+.moi{display:grid;gap:8px}
+.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.ligne button{padding-inline:12px}
+.ligne [data-v=oui][aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ligne [data-v=non][aria-pressed=true]{background:var(--mute);color:var(--bg);text-decoration:line-through}
+.moi label{font-weight:600;margin-top:6px}
+#autres{margin-top:18px;display:grid;gap:12px}
+#autres div{border-top:2px solid var(--line);padding-top:10px}
+#autres strong{display:block}#autres strong::before{content:"";display:inline-block;width:18px;height:8px;border-radius:4px;background:var(--c);margin-right:7px;vertical-align:2px}
+#autres p{overflow-wrap:anywhere}
+@media(min-width:880px){.cols{grid-template-columns:minmax(0,1fr) 340px;gap:32px}#detail{position:sticky;top:20px}}
+</style>
+</head>
+<body>
+
+<section id="entree" hidden>
+  <div>
+    <h1>On se voit quand ?</h1>
+    <form id="fcode">
+      <label for="code">Code du groupe</label>
+      <input id="code" type="password" autocomplete="current-password" autocapitalize="none" required>
+      <button id="bcode">Entrer</button>
+    </form>
+    <div id="qui" hidden><p><strong>Tu es qui ?</strong></p></div>
+    <p class="err" id="eerr" role="alert"></p>
+  </div>
+</section>
+
+<main id="app" hidden>
+  <div id="demo" hidden><p class="wrap">Mode démo : dispos inventées, rien n’est enregistré. Suis le README pour brancher la base de données.</p></div>
+  <header class="top"><div class="wrap">
+    <div class="barre"><span>Connecté : <strong id="moinom"></strong></span><button id="changer">Changer</button></div>
+    <h1 id="titre"></h1>
+    <ul id="communes"></ul>
+  </div></header>
+  <div class="wrap cols">
+    <section aria-label="Calendrier">
+      <div class="nav"><h2 id="mois" aria-live="polite"></h2><button id="prec" aria-label="Mois précédent">‹</button><button id="suiv" aria-label="Mois suivant">›</button></div>
+      <div class="outils">
+        <div class="mode" role="group" aria-label="Effet d’un tap sur un jour"><button id="mremplir" aria-pressed="true">Remplir</button><button id="mvoir" aria-pressed="false">Consulter</button></div>
+        <div id="gens"></div>
+      </div>
+      <div class="sem" aria-hidden="true"><span>lun</span><span>mar</span><span>mer</span><span>jeu</span><span>ven</span><span>sam</span><span>dim</span></div>
+      <div id="grille"></div>
+      <p id="etat" role="status"></p>
+      <p class="aide" id="aide"></p>
+      <p class="aide">Dans chaque jour, une ligne par personne et trois colonnes : matin, après-midi, soir. Barre pleine : dispo. Trait fin : pas dispo. Rien : pas encore répondu. Fond jaune : vous êtes libres tous les trois.</p>
+    </section>
+    <section id="detail" aria-label="Détail du jour">
+      <h2 id="djour"></h2>
+      <div class="moi" id="moi">
+        <div id="lignes" class="moi"></div>
+        <label for="note">Ma note</label>
+        <input id="note" maxlength="140" placeholder="Ex. : dispo après 19h" autocomplete="off">
+        <button id="effacer">Effacer ma réponse</button>
+      </div>
+      <div id="autres"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ───────── À REMPLIR (voir README) ───────── */
+const SUPABASE_URL = '';   // ex. https://abcdefgh.supabase.co
+const SUPABASE_CLE = '';   // clé "publishable" (ou "anon"). JAMAIS la clé secrète.
+/* ─────────────────────────────────────────── */
+
+// Ces prénoms doivent être les mêmes que dans base-de-donnees.sql
+const GENS = ['Aymeric', 'Cyril', 'Giorgia'];
+const MOMENTS = [['matin', 'Matin'], ['aprem', 'Après-midi'], ['soir', 'Soir']];
+const VIDE = Object.freeze({matin: null, aprem: null, soir: null, note: ''});
+const DEMO = !SUPABASE_URL || !SUPABASE_CLE;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const cle = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const date = k => { const [a, m, j] = k.split('-').map(Number); return new Date(a, m - 1, j); };
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const long = k => date(k).toLocaleDateString('fr-BE', {weekday: 'long', day: 'numeric', month: 'long'});
+const memoire = {
+  lire(k) { try { return localStorage.getItem('calendrier.' + k) || ''; } catch { return ''; } },
+  ecrire(k, v) { try { v ? localStorage.setItem('calendrier.' + k, v) : localStorage.removeItem('calendrier.' + k); } catch {} }
+};
+
+let code = memoire.lire('code'), moi = memoire.lire('moi');
+let data = new Map();                 // "Prénom|2026-12-26" -> {matin, aprem, soir, note}
+let vue = new Date(), choisi = cle(new Date()), remplir = true;
+const aSauver = new Map();            // jour -> numéro de modification
+let modif = 0, ecritures = 0, enCours = false, attente = 0, sonde = 0;
+
+const lire = (p, j) => data.get(p + '|' + j) || VIDE;
+const communs = j => MOMENTS.map(([m]) => GENS.every(p => lire(p, j)[m] === true));
+
+/* ── Serveur ── */
+const demoBase = new Map();
+if (DEMO) {
+  const t = new Date();
+  [[1, 'Cyril', true, true, true], [1, 'Giorgia', null, true, true, 'Dispo dès 14h'], [2, 'Cyril', false, false, true],
+   [2, 'Giorgia', true, true, true], [4, 'Aymeric', true, true, true], [4, 'Cyril', true, true, true], [4, 'Giorgia', true, true, true],
+   [6, 'Aymeric', false, false, true], [6, 'Cyril', false, true, true], [6, 'Giorgia', false, false, true, 'Après 19h'],
+   [7, 'Giorgia', false, false, false], [8, 'Cyril', true, true, false]
+  ].forEach(([n, personne, matin, aprem, soir, note = '']) => {
+    const jour = cle(plus(t, n));
+    demoBase.set(personne + '|' + jour, {personne, jour, matin, aprem, soir, note});
+  });
+}
+async function appel(fonction, corps) {
+  if (DEMO) {
+    if (fonction === 'lire_dispos') return [...demoBase.values()];
+    const {p_personne: personne, p_jour: jour, p_matin: matin, p_aprem: aprem, p_soir: soir, p_note: note} = corps;
+    demoBase.set(personne + '|' + jour, {personne, jour, matin, aprem, soir, note});
+    return null;
+  }
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
+  try {
+    const r = await fetch(`${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/${fonction}`, {
+      method: 'POST', signal: stop.signal,
+      headers: {'Content-Type': 'application/json', apikey: SUPABASE_CLE},
+      body: JSON.stringify({p_code: code, ...corps})
+    });
+    const txt = await r.text();
+    if (!r.ok) throw new Error(txt.includes('code_invalide') ? 'code' : 'serveur');
+    return txt ? JSON.parse(txt) : null;
+  } finally { clearTimeout(t); }
+}
+async function charger() {
+  const avant = ecritures;
+  const lignes = await appel('lire_dispos', {});
+  // Une lecture partie avant une modification est périmée : on l'ignore.
+  if (aSauver.size || enCours || avant !== ecritures) return;
+  data = new Map(lignes.map(l => [l.personne + '|' + l.jour, l]));
+}
+async function sauver() {
+  clearTimeout(attente);
+  if (enCours || !aSauver.size) return;
+  enCours = true; etat('Enregistrement…');
+  try {
+    while (aSauver.size) {
+      const [jour, n] = aSauver.entries().next().value, d = lire(moi, jour);
+      await appel('ecrire_dispo', {p_personne: moi, p_jour: jour, p_matin: d.matin, p_aprem: d.aprem, p_soir: d.soir, p_note: d.note});
+      if (aSauver.get(jour) === n) aSauver.delete(jour);
+    }
+    etat(DEMO ? 'Démo : non enregistré' : 'Enregistré');
+  } catch (e) {
+    if (e.message === 'code') { enCours = false; return sortir('Le code du groupe a changé.'); }
+    etat('Pas enregistré : vérifie ta connexion. Nouvel essai automatique…', true);
+  } finally { enCours = false; }
+}
+async function synchro() {
+  clearTimeout(sonde);
+  if (!$('app').hidden && !document.hidden) {
+    if (aSauver.size) await sauver();
+    else try {
+      await charger(); rendre();
+      if ($('etat').classList.contains('err')) etat('');
+    } catch (e) {
+      if (e.message === 'code') return sortir('Le code du groupe a changé.');
+      etat('Hors ligne : les dispos affichées peuvent dater.', true);
+    }
+  }
+  clearTimeout(sonde); sonde = setTimeout(synchro, 8000);
+}
+function etat(t, err = false) { $('etat').textContent = t; $('etat').classList.toggle('err', err); }
+
+function changer(jour, d) {
+  data.set(moi + '|' + jour, {...lire(moi, jour), ...d});
+  aSauver.set(jour, ++modif); ecritures++;
+  clearTimeout(attente); attente = setTimeout(sauver, 600);
+  rendre();
+}
+
+/* ── Affichage ── */
+function dire(d) {
+  const v = MOMENTS.map(([m]) => d[m]);
+  if (v.every(x => x === v[0])) return v[0] === null ? 'pas encore répondu' : v[0] ? 'dispo toute la journée' : 'pas dispo';
+  return MOMENTS.map(([m, n]) => `${n.toLowerCase()} ${d[m] === null ? '?' : d[m] ? 'dispo' : 'pas dispo'}`).join(', ');
+}
+function construire() {
+  const a = vue.getFullYear(), m = vue.getMonth(), nb = new Date(a, m + 1, 0).getDate();
+  const vide = (new Date(a, m, 1).getDay() + 6) % 7;
+  $('mois').textContent = vue.toLocaleDateString('fr-BE', {month: 'long', year: 'numeric'});
+  $('grille').innerHTML = '<span></span>'.repeat(vide) + Array.from({length: nb}, (_, i) =>
+    `<button class="jour" data-j="${cle(new Date(a, m, i + 1))}"><b>${i + 1}</b><span class="rangs">${GENS.map((_, g) => `<span class="rang" style="--c:var(--c${g})"><i></i><i></i><i></i></span>`).join('')}</span></button>`).join('');
+  const t = new Date(), ecart = (a - t.getFullYear()) * 12 + m - t.getMonth();
+  $('prec').disabled = ecart <= -1; $('suiv').disabled = ecart >= 11;
+  rendre();
+}
+function rendre() {
+  const auj = cle(new Date());
+  for (const b of $('grille').querySelectorAll('.jour')) {
+    const j = b.dataset.j, c = communs(j);
+    b.className = 'jour' + (j < auj ? ' passe' : '') + (j === auj ? ' auj' : '') + (j === choisi ? ' choisi' : '') +
+      (c[0] ? ' c-m' : '') + (c[2] ? ' c-s' : '') + (c.every(Boolean) ? ' tout' : '') + (GENS.some(p => lire(p, j).note) ? ' note' : '');
+    b.style.background = c.some(Boolean)
+      ? `linear-gradient(90deg,${c.map((x, i) => `${x ? 'var(--sun)' : 'var(--soft)'} ${i * 100 / 3}% ${(i + 1) * 100 / 3}%`).join(',')})` : '';
+    b.querySelectorAll('.rang').forEach((r, g) => MOMENTS.forEach(([m], i) => {
+      const v = lire(GENS[g], j)[m]; r.children[i].className = v === null ? '' : v ? 'oui' : 'non';
+    }));
+    b.setAttribute('aria-label', `${long(j)}. ${GENS.map(p => `${p} : ${dire(lire(p, j))}`).join('. ')}`);
+  }
+
+  const liste = [];
+  for (let n = 0; n <= 366; n++) {
+    const j = cle(plus(new Date(), n)), c = communs(j);
+    if (c.some(Boolean)) liste.push([j, c.every(Boolean) ? 'toute la journée' : MOMENTS.filter((_, i) => c[i]).map(x => x[1].toLowerCase()).join(' et ')]);
+  }
+  $('titre').textContent = liste.length ? 'Vous êtes libres tous les trois' : 'Pas encore de date commune';
+  const html = liste.slice(0, 5).map(([j, q]) => `<li><button data-j="${j}">${esc(date(j).toLocaleDateString('fr-BE', {weekday: 'short', day: 'numeric', month: 'long'}))}<small>${q}</small></button></li>`).join('')
+    || '<li>Remplis tes jours : la première date où tout le monde est libre s’affichera ici.</li>';
+  if ($('communes').dataset.h !== html) { $('communes').innerHTML = html; $('communes').dataset.h = html; }
+
+  const d = lire(moi, choisi), passe = choisi < auj;
+  $('djour').textContent = long(choisi);
+  $('moi').hidden = passe;
+  for (const b of $('lignes').querySelectorAll('button')) b.setAttribute('aria-pressed', d[b.dataset.m] === (b.dataset.v === 'oui'));
+  if (document.activeElement !== $('note')) $('note').value = d.note;
+  $('autres').innerHTML = GENS.map((p, g) => p === moi && !passe ? '' :
+    `<div style="--c:var(--c${g})"><strong>${esc(p)}</strong><p>${esc(dire(lire(p, choisi)))}</p>${lire(p, choisi).note ? `<p>« ${esc(lire(p, choisi).note)} »</p>` : ''}</div>`).join('');
+}
+function choisir(j) {
+  $('note').blur(); choisi = j;
+  const d = date(j);
+  if (d.getMonth() !== vue.getMonth() || d.getFullYear() !== vue.getFullYear()) { vue = new Date(d.getFullYear(), d.getMonth(), 1); construire(); }
+  else rendre();
+}
+const montrerDetail = () => { if (innerWidth < 880) $('detail').scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); };
+
+/* ── Interactions ── */
+$('grille').addEventListener('click', e => {
+  const b = e.target.closest('.jour'); if (!b) return;
+  const j = b.dataset.j; choisir(j);
+  if (!remplir || j < cle(new Date())) return montrerDetail();
+  const d = lire(moi, j), v = MOMENTS.map(([m]) => d[m]);
+  // Journée détaillée : un tap ne doit pas écraser le détail.
+  if (!v.every(x => x === v[0])) return montrerDetail();
+  const s = v[0] === null ? true : v[0] ? false : null;
+  changer(j, {matin: s, aprem: s, soir: s});
+});
+$('communes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { choisir(b.dataset.j); montrerDetail(); } });
+$('lignes').innerHTML = MOMENTS.map(([m, n]) => `<div class="ligne" role="group" aria-label="${n}"><span>${n}</span><button data-m="${m}" data-v="oui">Dispo</button><button data-m="${m}" data-v="non">Pas dispo</button></div>`).join('');
+$('lignes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const v = b.dataset.v === 'oui';
+  changer(choisi, {[b.dataset.m]: lire(moi, choisi)[b.dataset.m] === v ? null : v});
+});
+$('note').addEventListener('input', e => changer(choisi, {note: e.target.value}));
+$('effacer').onclick = () => changer(choisi, {...VIDE});
+const mode = r => {
+  remplir = r; $('mremplir').setAttribute('aria-pressed', r); $('mvoir').setAttribute('aria-pressed', !r);
+  $('aide').textContent = r ? 'Tape un jour : dispo, puis pas dispo, puis vide. Pour un moment précis ou une note, utilise le détail du jour.' : 'Tape un jour pour voir le détail, sans rien modifier.';
+};
+$('mremplir').onclick = () => mode(true); $('mvoir').onclick = () => mode(false);
+const bouger = n => { vue = new Date(vue.getFullYear(), vue.getMonth() + n, 1); construire(); };
+$('prec').onclick = () => bouger(-1); $('suiv').onclick = () => bouger(1);
+$('gens').innerHTML = GENS.map((p, g) => `<span style="--c:var(--c${g})">${esc(p)}</span>`).join('');
+
+/* ── Entrée ── */
+function ouvrir() {
+  $('entree').hidden = true; $('app').hidden = false; $('demo').hidden = !DEMO;
+  $('moinom').textContent = moi; construire(); synchro();
+}
+function demanderNom() {
+  $('entree').hidden = false; $('app').hidden = true; $('fcode').hidden = true; $('qui').hidden = false; $('eerr').textContent = '';
+}
+function sortir(msg = '') {
+  clearTimeout(sonde); clearTimeout(attente); aSauver.clear();
+  code = ''; memoire.ecrire('code', ''); data = new Map();
+  $('app').hidden = true; $('entree').hidden = false; $('qui').hidden = true; $('fcode').hidden = false; $('code').value = ''; $('eerr').textContent = msg;
+}
+$('fcode').addEventListener('submit', async e => {
+  e.preventDefault(); code = $('code').value.trim(); $('bcode').disabled = true; $('eerr').textContent = '';
+  try { await charger(); memoire.ecrire('code', code); GENS.includes(moi) ? ouvrir() : demanderNom(); }
+  catch (x) { $('eerr').textContent = x.message === 'code' ? 'Ce n’est pas le bon code.' : 'Connexion impossible. Réessaie dans un instant.'; }
+  finally { $('bcode').disabled = false; }
+});
+for (const p of GENS) {
+  const b = document.createElement('button'); b.textContent = p;
+  b.onclick = () => { moi = p; memoire.ecrire('moi', p); ouvrir(); };
+  $('qui').append(b);
+}
+$('changer').onclick = async () => {
+  await sauver();
+  if (aSauver.size) return etat('Attends la fin de l’enregistrement avant de changer de prénom.', true);
+  demanderNom();
+};
+document.addEventListener('visibilitychange', () => document.hidden ? sauver() : synchro());
+addEventListener('beforeunload', e => { if (aSauver.size && !DEMO) e.preventDefault(); });
+
+mode(true);
+if (!DEMO && !code) sortir();
+else if (GENS.includes(moi)) ouvrir();
+else demanderNom();
+</script>
+</body>
+</html>
